@@ -31,12 +31,15 @@ public class CarBookingDao {
     }
 
     public void saveBooking(CarBooking booking) {
+
         for (int i = 0; i < carBookings.length; i++) {
             if (carBookings[i] == null) {
                 carBookings[i] = booking;
                 return;
             }
         }
+
+        throw new IllegalStateException("Bookings are full");
     }
 
     public void deleteBookingById(UUID id) {

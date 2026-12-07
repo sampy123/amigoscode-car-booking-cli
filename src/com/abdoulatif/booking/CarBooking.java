@@ -90,7 +90,7 @@ public class CarBooking {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         CarBooking that = (CarBooking) o;
-        return id == that.id
+        return id.equals(id == that.id)
                 && Objects.equals(user, that.user)
                 && Objects.equals(car, that.car)
                 && Objects.equals(startDate, that.startDate)

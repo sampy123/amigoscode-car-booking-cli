@@ -23,7 +23,6 @@ public class Main {
         while (programIsrunning) {
 
 
-
             System.out.println("\n===\tCar Booking CLI\t===\n");
             System.out.println(
                     """
@@ -162,13 +161,38 @@ public class Main {
                     }
 
                     CarBooking[] userBookings = carBookingService.getUserCarBookings(user);
+
                     if (userBookings == null || userBookings.length == 0) {
                         System.out.println(user.getName() + " has no booked cars.");
                     } else {
                         System.out.println(Arrays.toString(userBookings));
                     }
                 }
-                case 4 -> System.out.println(Arrays.toString(carBookingService.getAllBookings()));
+                case 4 -> {
+
+                    CarBooking[] bookings = carBookingService.getAllBookings();
+
+                    boolean isEmpty = false;
+
+                    int i = 0;
+
+                    for (CarBooking booking : bookings) {
+                        if (booking == null) {
+                            i++;
+                        }
+                    }
+
+                    if (i == bookings.length) {
+                        System.out.println("there's no booking at the moment.");
+                    } else {
+                        for (CarBooking booking : bookings) {
+                            if (booking != null) {
+                                System.out.println(booking);
+                            }
+                        }
+                    }
+
+                }
                 case 5 -> System.out.println(Arrays.toString(carBookingService.getAvailableCars()));
                 case 6 -> System.out.println(Arrays.toString(carBookingService.getAvailableElectricCars()));
                 case 7 -> System.out.println(Arrays.toString(userService.getAllUsers()));

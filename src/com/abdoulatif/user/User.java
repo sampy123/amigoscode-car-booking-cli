@@ -12,9 +12,7 @@ public class User {
         this.name = name;
     }
 
-    public User() {
-
-    }
+    public User() {}
 
     public UUID getId() {
         return id;
@@ -28,7 +26,7 @@ public class User {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         User user = (User) o;
-        return id == user.id && Objects.equals(name, user.name);
+        return id.equals(user.id) && Objects.equals(name, user.name);
     }
 
     @Override

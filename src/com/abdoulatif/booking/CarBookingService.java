@@ -43,6 +43,10 @@ public class CarBookingService {
             throw new IllegalArgumentException("End date must be after start date.");
         }
 
+        if(startDate.isEqual(endDate)) {
+            throw new IllegalArgumentException("Start date cannot be the same as end date.");
+        }
+
         CarBooking[] bookings = carBookingDao.getAllCarBookings();
         for (CarBooking existingBooking : bookings) {
             if (existingBooking != null
@@ -123,7 +127,7 @@ public class CarBookingService {
         }
 
         if (count == 0) {
-        return null;
+        return new Car[0];
         }
 
         Car[] availableElectricCars = new Car[count];
@@ -138,24 +142,31 @@ public class CarBookingService {
     }
 
     public CarBooking[] getUserCarBookings(User user) {
+
         CarBooking[] bookings = getAllBookings();
+
         int count = 0;
 
         for (CarBooking booking : bookings) {
-            if (user.equals(booking.getUser())) {
+            if (
+                    booking != null
+                    && Objects.equals(user.getId(), booking.getUser().getId())
+                    && booking.getStatus() == BookingStatus.ACTIVE) {
                 count++;
             }
         }
 
         if (count == 0) {
-            return null;
+            return new CarBooking[0];
         }
 
         CarBooking[] userBookings = new CarBooking[count];
         int j = 0;
 
         for (CarBooking booking : bookings) {
-            if (user.equals(booking.getUser())) {
+            if (booking != null
+                    && Objects.equals(user.getId(), booking.getUser().getId())
+                    && booking.getStatus() == BookingStatus.ACTIVE) {
                 userBookings[j++] = booking;
             }
         }

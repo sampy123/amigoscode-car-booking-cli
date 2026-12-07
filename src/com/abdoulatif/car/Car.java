@@ -67,7 +67,7 @@ public class Car {
         if (o == null || getClass() != o.getClass()) return false;
         Car car = (Car) o;
         return
-                id == car.id
+                id.equals(car.id)
                 && isElectric == car.isElectric
                 && Objects.equals(RegNumber, car.RegNumber)
                 && Objects.equals(rentalPricePerday, car.rentalPricePerday)
