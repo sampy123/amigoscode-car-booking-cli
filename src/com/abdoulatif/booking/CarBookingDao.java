@@ -30,13 +30,13 @@ public class CarBookingDao {
             if (booking != null) {
                 activeBookings[index++] = booking;
             }
-            return activeBookings;
         }
 
         if (carBookings == null) {
             return new CarBooking[0];
         }
-        return carBookings;
+
+        return activeBookings;
     }
 
     public CarBooking findBookingById(UUID id) {
