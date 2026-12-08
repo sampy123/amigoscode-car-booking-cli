@@ -18,7 +18,6 @@ public class Main {
         CarBookingService carBookingService = new CarBookingService();
         UserService userService = new UserService();
 
-
         boolean programIsrunning = true;
         while (programIsrunning) {
 
@@ -165,14 +164,14 @@ public class Main {
                     if (userBookings == null || userBookings.length == 0) {
                         System.out.println(user.getName() + " has no booked cars.");
                     } else {
-                        System.out.println(Arrays.toString(userBookings));
+                        for (CarBooking booking : userBookings){
+                            System.out.println(booking.getCar());
+                        }
                     }
                 }
                 case 4 -> {
 
                     CarBooking[] bookings = carBookingService.getAllBookings();
-
-                    boolean isEmpty = false;
 
                     int i = 0;
 
