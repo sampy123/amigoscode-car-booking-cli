@@ -1,13 +1,7 @@
 package com.abdoulatif.booking;
 
-import com.abdoulatif.car.Car;
-import com.abdoulatif.car.CarDao;
-import com.abdoulatif.user.User;
-import com.abdoulatif.user.UserDao;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.UUID;
 
 public class CarBookingDao {
@@ -32,10 +26,6 @@ public class CarBookingDao {
             }
         }
 
-        if (carBookings == null) {
-            return new CarBooking[0];
-        }
-
         return activeBookings;
     }
 
@@ -49,6 +39,10 @@ public class CarBookingDao {
     }
 
     public void saveBooking(CarBooking booking) {
+
+        if( booking == null) {
+        throw new IllegalArgumentException("Booking cannot be null");
+        }
 
         for (int i = 0; i < carBookings.length; i++) {
             if (carBookings[i] == null) {
@@ -64,8 +58,9 @@ public class CarBookingDao {
 
     public void deleteBookingById(UUID id) {
         for (int i = 0; i < carBookings.length; i++) {
-            if (carBookings[i] != null && carBookings[i].getId().equals(id)) {
+            if (carBookings[i] != null && Objects.equals(id, carBookings[i].getId())) {
                 carBookings[i] = null;
+                return;
             }
         }
     }
