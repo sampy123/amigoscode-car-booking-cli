@@ -14,10 +14,16 @@ import java.util.UUID;
 
 public class CarBookingService {
 
-    UserDao userDao = new UserDao();
-    CarDao carDao = new CarDao();
 
-    CarBookingDao carBookingDao = new CarBookingDao();
+    private final UserDao userDao;
+    private final CarDao carDao;
+    private final CarBookingDao carBookingDao;
+
+    public CarBookingService(UserDao userDao, CarDao carDao, CarBookingDao carBookingDao) {
+        this.userDao = userDao;
+        this.carDao = carDao;
+        this.carBookingDao = carBookingDao;
+    }
 
     public CarBooking bookCar(UUID userId, UUID carId, LocalDate startDate, LocalDate endDate) {
 

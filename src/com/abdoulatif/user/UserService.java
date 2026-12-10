@@ -4,7 +4,11 @@ import java.util.UUID;
 
 public class UserService {
 
-    UserDao userDao = new UserDao();
+    private final UserDao userDao;
+
+    public UserService(UserDao userDao) {
+        this.userDao = userDao;
+    }
 
     public User[] getAllUsers() {
         return userDao.getAllUsers();

@@ -1,10 +1,14 @@
 package com.abdoulatif;
 
 
-import com.abdoulatif.booking.CarBooking;
-import com.abdoulatif.booking.CarBookingService;
+import com.abdoulatif.booking.*;
 import com.abdoulatif.car.Car;
+import com.abdoulatif.car.CarArrayDataAccessService;
+import com.abdoulatif.car.CarDao;
+import com.abdoulatif.car.CarService;
 import com.abdoulatif.user.User;
+import com.abdoulatif.user.UserArrayDataAccessService;
+import com.abdoulatif.user.UserDao;
 import com.abdoulatif.user.UserService;
 
 import java.time.LocalDate;
@@ -15,8 +19,16 @@ public class Main {
 
     public static void main() {
         Scanner scanner = new Scanner(System.in);
-        CarBookingService carBookingService = new CarBookingService();
-        UserService userService = new UserService();
+        // i will swap booking implementation here.
+//        CarBookingDao carBookingDao = new CarBookingArrayDataAccessService();
+        CarBookingDao carBookingDao = new CarBookingFileDataAccessService("bookings.dat");
+
+        CarDao carDao = new CarArrayDataAccessService();
+
+        UserDao userDao = new UserArrayDataAccessService();
+        UserService userService = new UserService(userDao);
+
+        CarBookingService carBookingService = new CarBookingService(userDao,carDao,carBookingDao);
 
         boolean programIsrunning = true;
         while (programIsrunning) {
@@ -190,7 +202,6 @@ public class Main {
                             }
                         }
                     }
-
                 }
                 case 5 -> System.out.println(Arrays.toString(carBookingService.getAvailableCars()));
                 case 6 -> System.out.println(Arrays.toString(carBookingService.getAvailableElectricCars()));
