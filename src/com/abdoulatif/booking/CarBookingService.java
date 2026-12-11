@@ -2,6 +2,7 @@ package com.abdoulatif.booking;
 
 import com.abdoulatif.car.Car;
 import com.abdoulatif.car.CarDao;
+import com.abdoulatif.car.CarService;
 import com.abdoulatif.user.User;
 import com.abdoulatif.user.UserDao;
 import com.abdoulatif.user.UserService;
@@ -14,19 +15,25 @@ import java.util.UUID;
 
 public class CarBookingService {
 
-    UserDao userDao = new UserDao();
-    CarDao carDao = new CarDao();
 
-    CarBookingDao carBookingDao = new CarBookingDao();
+    private final UserService userService;
+    private final CarService carService;
+    private final CarBookingDao carBookingDao;
+
+    public CarBookingService(UserService userService, CarService carService, CarBookingDao carBookingDao) {
+        this.userService = userService;
+        this.carService = carService;
+        this.carBookingDao = carBookingDao;
+    }
 
     public CarBooking bookCar(UUID userId, UUID carId, LocalDate startDate, LocalDate endDate) {
 
-        User user = userDao.getUserById(userId);
+        User user = userService.getUserById(userId);
         if (user == null) {
             throw new IllegalArgumentException("User not found: " + userId);
         }
 
-        Car car = carDao.getCarById(carId);
+        Car car = carService.getCarById(carId);
         if (car == null) {
             throw new IllegalArgumentException("Car not found: " + carId);
         }
@@ -47,7 +54,7 @@ public class CarBookingService {
             throw new IllegalArgumentException("Start date cannot be the same as end date.");
         }
 
-        CarBooking[] bookings = carBookingDao.getAllCarBookings();
+        CarBooking[] bookings = carBookingDao.getBookings();
         for (CarBooking existingBooking : bookings) {
             if (existingBooking != null
                     && existingBooking.getStatus() == BookingStatus.ACTIVE
@@ -73,8 +80,9 @@ public class CarBookingService {
         return newBooking;
     }
 
-    public void deleteBooking(UUID id) {
-        carBookingDao.deleteBookingById(id);
+    public boolean deleteBooking(UUID id) {
+
+        return carBookingDao.deleteBooking(id);
     }
 
     private boolean isCarBooked(Car car, CarBooking[] bookings) {
@@ -88,12 +96,12 @@ public class CarBookingService {
     }
 
     public CarBooking[] getAllBookings() {
-        return carBookingDao.getAllCarBookings();
+        return carBookingDao.getBookings();
     }
 
     public Car[] getAvailableCars() {
 
-        Car[] cars = carDao.getAllCars();
+        Car[] cars = carService.getAllCars();
         CarBooking[] bookings = getAllBookings();
         int numberOfCarBooked = 0;
 

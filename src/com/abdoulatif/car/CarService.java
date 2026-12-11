@@ -4,12 +4,16 @@ import java.util.UUID;
 
 public class CarService {
 
-    CarDao carDao = new CarDao();
+    private final CarDao carDao;
+
+    public CarService(CarDao carDao) {
+        this.carDao = carDao;
+    }
 
     public Car[] getAllCars() {
-        return carDao.getAllCars();
+        return carDao.getCars();
     }
-    public Car getCarById(UUID id) { return carDao.getCarById(id);}
+    public Car getCarById(UUID id) { return carDao.findCarById(id);}
 
     public Car[] getAllElectricCars() {
         Car [] cars = getAllCars();
