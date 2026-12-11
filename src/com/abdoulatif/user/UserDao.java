@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public interface UserDao {
 
-    public User[] getAllUsers();
-    public User getUserById(UUID id);
+    public User[] getUsers();
+    public User findUserById(UUID id);
 
 }

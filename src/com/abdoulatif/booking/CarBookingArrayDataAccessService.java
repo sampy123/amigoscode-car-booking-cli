@@ -9,7 +9,7 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
     private static CarBooking[] carBookings = new CarBooking[5];
 
     @Override
-    public CarBooking[] getAllCarBookings() {
+    public CarBooking[] getBookings() {
 
         int count = 0;
 
@@ -54,17 +54,18 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
         }
 
         int oldLenght = carBookings.length;
-        carBookings = Arrays.copyOf(carBookings,oldLenght + 10);
+        carBookings = Arrays.copyOf(carBookings,oldLenght * 2);
         carBookings[oldLenght] = booking;
     }
 
     @Override
-    public void deleteBookingById(UUID id) {
+    public boolean deleteBooking(UUID id) {
         for (int i = 0; i < carBookings.length; i++) {
             if (carBookings[i] != null && Objects.equals(id, carBookings[i].getId())) {
-                carBookings[i] = null;
-                return;
+                carBookings[i].setStatus(BookingStatus.CANCELLED);
+                return true;
             }
         }
+        return false;
     }
 }

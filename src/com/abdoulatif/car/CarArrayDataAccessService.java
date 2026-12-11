@@ -1,6 +1,7 @@
 package com.abdoulatif.car;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.UUID;
 
 public class CarArrayDataAccessService implements CarDao {
@@ -39,7 +40,7 @@ public class CarArrayDataAccessService implements CarDao {
 
 
     @Override
-    public Car getCarById(UUID id) {
+    public Car findCarById(UUID id) {
         if (id == null) {
             return null;
         }
@@ -53,7 +54,7 @@ public class CarArrayDataAccessService implements CarDao {
     }
 
     @Override
-    public Car[] getAllCars() {
-        return cars;
+    public Car[] getCars() {
+        return Arrays.copyOf(cars, cars.length);
     }
 }

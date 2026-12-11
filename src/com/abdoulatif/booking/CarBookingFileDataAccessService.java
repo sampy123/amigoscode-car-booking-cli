@@ -35,7 +35,7 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
     }
 
     @Override
-    public CarBooking[] getAllCarBookings() {
+    public CarBooking[] getBookings() {
         return readFromFile();
     }
 
@@ -66,33 +66,23 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
     }
 
     @Override
-    public void deleteBookingById(UUID id) {
+    public boolean deleteBooking(UUID id) {
 
         if (id == null) {
-            System.out.println("Cannot delete booking: " + id);
-            return;
+            throw new IllegalArgumentException("Cannot delete booking: " + id);
         }
 
-        CarBooking[] bookings = readFromFile();
+        CarBooking[] carBookings = readFromFile();
 
-        int count = 0;
-
-        for (CarBooking booking : bookings) {
-            if (booking != null && !Objects.equals(id, booking.getId())) {
-                count++;
+        for (int i = 0; i < carBookings.length; i++) {
+            if (carBookings[i] != null && Objects.equals(id, carBookings[i].getId())) {
+                carBookings[i].setStatus(BookingStatus.CANCELLED);
+                writeToFile(carBookings);
+                return true;
             }
         }
 
-        CarBooking[] remainingBooking = new CarBooking[count];
+        return false;
 
-        int index = 0;
-
-        for (CarBooking booking : bookings) {
-            if (booking != null && !Objects.equals(id, booking.getId())) {
-                remainingBooking[index++] = booking;
-            }
-        }
-
-        writeToFile(remainingBooking);
     }
 }

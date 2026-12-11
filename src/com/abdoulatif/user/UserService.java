@@ -11,7 +11,7 @@ public class UserService {
     }
 
     public User[] getAllUsers() {
-        return userDao.getAllUsers();
+        return userDao.getUsers();
     }
 
     public User getUserById(UUID id) {

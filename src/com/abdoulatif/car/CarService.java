@@ -11,9 +11,9 @@ public class CarService {
     }
 
     public Car[] getAllCars() {
-        return carDao.getAllCars();
+        return carDao.getCars();
     }
-    public Car getCarById(UUID id) { return carDao.getCarById(id);}
+    public Car getCarById(UUID id) { return carDao.findCarById(id);}
 
     public Car[] getAllElectricCars() {
         Car [] cars = getAllCars();

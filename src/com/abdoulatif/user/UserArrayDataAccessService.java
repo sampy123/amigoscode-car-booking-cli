@@ -1,5 +1,6 @@
 package com.abdoulatif.user;
 
+import java.util.Arrays;
 import java.util.UUID;
 
 public class UserArrayDataAccessService implements UserDao {
@@ -17,12 +18,12 @@ public class UserArrayDataAccessService implements UserDao {
     }
 
     @Override
-    public User[] getAllUsers() {
-        return users;
+    public User[] getUsers() {
+        return Arrays.copyOf(users,users.length);
     }
 
     @Override
-    public User getUserById(UUID id) {
+    public User findUserById(UUID id) {
         for (User user : users) {
             if(user != null && id.equals(user.getId())) {
                 return user;
