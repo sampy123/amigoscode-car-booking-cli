@@ -21,7 +21,6 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         CarBookingDao carBookingDao = new CarBookingFileDataAccessService("bookings.dat");
-//        CarBookingDao carBookingDao = new CarBookingArrayDataAccessService();
 
         CarDao carDao = new CarArrayDataAccessService();
         CarService carService = new CarService(carDao);
