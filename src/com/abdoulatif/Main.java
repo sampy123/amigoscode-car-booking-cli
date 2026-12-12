@@ -1,10 +1,14 @@
 package com.abdoulatif;
 
 
-import com.abdoulatif.booking.CarBooking;
-import com.abdoulatif.booking.CarBookingService;
+import com.abdoulatif.booking.*;
 import com.abdoulatif.car.Car;
+import com.abdoulatif.car.CarArrayDataAccessService;
+import com.abdoulatif.car.CarDao;
+import com.abdoulatif.car.CarService;
 import com.abdoulatif.user.User;
+import com.abdoulatif.user.UserArrayDataAccessService;
+import com.abdoulatif.user.UserDao;
 import com.abdoulatif.user.UserService;
 
 import java.time.LocalDate;
@@ -15,8 +19,16 @@ public class Main {
 
     public static void main() {
         Scanner scanner = new Scanner(System.in);
-        CarBookingService carBookingService = new CarBookingService();
-        UserService userService = new UserService();
+
+        CarBookingDao carBookingDao = new CarBookingFileDataAccessService("bookings.dat");
+
+        CarDao carDao = new CarArrayDataAccessService();
+        CarService carService = new CarService(carDao);
+
+        UserDao userDao = new UserArrayDataAccessService();
+        UserService userService = new UserService(userDao);
+
+        CarBookingService carBookingService = new CarBookingService(userService,carService,carBookingDao);
 
         boolean programIsrunning = true;
         while (programIsrunning) {
@@ -115,7 +127,9 @@ public class Main {
                 }
                 case 2 -> {
                     CarBooking[] bookings = carBookingService.getAllBookings();
+
                     boolean hasBookings = false;
+
                     for (CarBooking b : bookings) {
                         if (b != null) {
                             System.out.println(b);
@@ -129,6 +143,7 @@ public class Main {
                     }
 
                     System.out.print("Enter the booking ID to delete: ");
+
                     try {
                         UUID bookingId = UUID.fromString(scanner.nextLine().trim());
                         carBookingService.deleteBooking(bookingId);
@@ -172,25 +187,18 @@ public class Main {
                 case 4 -> {
 
                     CarBooking[] bookings = carBookingService.getAllBookings();
-
-                    int i = 0;
+                    boolean hasBookings = false;
 
                     for (CarBooking booking : bookings) {
-                        if (booking == null) {
-                            i++;
+                        if (booking != null) {
+                            System.out.println(booking);
+                            hasBookings = true;
                         }
                     }
 
-                    if (i == bookings.length) {
-                        System.out.println("there's no booking at the moment.");
-                    } else {
-                        for (CarBooking booking : bookings) {
-                            if (booking != null) {
-                                System.out.println(booking);
-                            }
-                        }
+                    if (!hasBookings) {
+                        System.out.println("There are no bookings at the moment.");
                     }
-
                 }
                 case 5 -> System.out.println(Arrays.toString(carBookingService.getAvailableCars()));
                 case 6 -> System.out.println(Arrays.toString(carBookingService.getAvailableElectricCars()));
