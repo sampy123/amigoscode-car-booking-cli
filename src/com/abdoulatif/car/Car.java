@@ -25,7 +25,6 @@ public class Car implements Serializable {
 
     public Car() {}
 
-
     public UUID getId() {
         return id;
     }

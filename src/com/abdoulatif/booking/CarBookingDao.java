@@ -1,10 +1,11 @@
 package com.abdoulatif.booking;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface CarBookingDao {
 
-    public CarBooking[] getBookings();
+    public List<CarBooking> getBookings();
 
     public CarBooking findBookingById(UUID id);
 

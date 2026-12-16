@@ -1,5 +1,7 @@
 package com.abdoulatif.car;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class CarService {
@@ -10,32 +12,22 @@ public class CarService {
         this.carDao = carDao;
     }
 
-    public Car[] getAllCars() {
-        return carDao.getCars();
-    }
-    public Car getCarById(UUID id) { return carDao.findCarById(id);}
+    public List<Car> getAllCars() { return carDao.getCars(); }
 
-    public Car[] getAllElectricCars() {
-        Car [] cars = getAllCars();
-        int count = 0;
+    public Car getCarById(UUID id) { return carDao.findCarById(id); }
 
-        for (int i = 0; i < cars.length; i++) {
-            if (cars[i].isElectric() == true) {
-                count++;
+    public List<Car> getAllElectricCars() {
+
+        List<Car> cars = getAllCars();
+
+        List<Car> electricCars = new ArrayList<>();
+
+        for (Car car : cars) {
+            if (car.isElectric() == true) {
+                electricCars.add(car);
             }
         }
 
-        if (count == 0) {
-            return null;
-        }
-
-        Car[] electricCars = new Car[count];
-        int j = 0;
-        for (int i = 0; i < cars.length; i++) {
-            if (cars[i].isElectric() == true) {
-                electricCars[j++] = cars[i];
-            }
-        }
         return electricCars;
     }
 

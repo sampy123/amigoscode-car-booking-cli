@@ -58,7 +58,7 @@ public class Main {
 
             switch (choice) {
                 case 1 -> {
-                    User[] users = userService.getAllUsers();
+                    List<User> users = userService.getAllUsers();
                     for (User value : users) {
                         System.out.println(value.getName());
                     }
@@ -80,8 +80,8 @@ public class Main {
                         }
                     }
 
-                    Car[] availableCars = carBookingService.getAvailableCars();
-                    if (availableCars == null || availableCars.length == 0) {
+                    List<Car> availableCars = carBookingService.getAvailableCars();
+                    if (availableCars == null || availableCars.isEmpty()) {
                         System.out.println("No cars available at the moment.");
                         break;
                     }
@@ -126,7 +126,7 @@ public class Main {
                     }
                 }
                 case 2 -> {
-                    CarBooking[] bookings = carBookingService.getAllBookings();
+                    List<CarBooking> bookings = carBookingService.getAllBookings();
 
                     boolean hasBookings = false;
 
@@ -153,7 +153,7 @@ public class Main {
                     }
                 }
                 case 3 -> {
-                    User[] users = userService.getAllUsers();
+                    List<User> users = userService.getAllUsers();
                     for (User value : users) {
                         System.out.println(value.getName());
                     }
@@ -174,9 +174,9 @@ public class Main {
                         break;
                     }
 
-                    CarBooking[] userBookings = carBookingService.getUserCarBookings(user);
+                    List<CarBooking> userBookings = carBookingService.getUserCarBookings(user);
 
-                    if (userBookings == null || userBookings.length == 0) {
+                    if (userBookings == null || userBookings.isEmpty()) {
                         System.out.println(user.getName() + " has no booked cars.");
                     } else {
                         for (CarBooking booking : userBookings){
@@ -186,7 +186,7 @@ public class Main {
                 }
                 case 4 -> {
 
-                    CarBooking[] bookings = carBookingService.getAllBookings();
+                    List<CarBooking> bookings = carBookingService.getAllBookings();
                     boolean hasBookings = false;
 
                     for (CarBooking booking : bookings) {
@@ -200,10 +200,25 @@ public class Main {
                         System.out.println("There are no bookings at the moment.");
                     }
                 }
-                case 5 -> System.out.println(Arrays.toString(carBookingService.getAvailableCars()));
-                case 6 -> System.out.println(Arrays.toString(carBookingService.getAvailableElectricCars()));
-                case 7 -> System.out.println(Arrays.toString(userService.getAllUsers()));
+                case 5 -> System.out.println(carBookingService.getAvailableCars());
+
+                case 6 -> {
+
+                    List<Car> availableElectricCars;
+
+                    availableElectricCars = carBookingService.getAvailableElectricCars();
+
+                    if (availableElectricCars.isEmpty()) {
+                        System.out.println("There are no available Electric cars at the moment.");
+                    } else {
+                        System.out.println(availableElectricCars);
+                    }
+                }
+
+                case 7 -> System.out.println(userService.getAllUsers());
+
                 case 8 -> programIsrunning = false;
+
                 default -> System.out.println("choose between 1 and 8");
             }
         }
