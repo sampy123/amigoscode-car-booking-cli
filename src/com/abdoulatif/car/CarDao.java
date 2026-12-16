@@ -5,9 +5,9 @@ import java.util.UUID;
 
 public interface CarDao {
 
-    public Car findCarById(UUID id);
+     Car findCarById(UUID id);
 
-    public List<Car> getCars();
+     List<Car> getCars();
 
 
 }

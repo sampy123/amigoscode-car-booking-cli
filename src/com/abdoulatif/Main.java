@@ -81,7 +81,8 @@ public class Main {
                     }
 
                     List<Car> availableCars = carBookingService.getAvailableCars();
-                    if (availableCars == null || availableCars.isEmpty()) {
+
+                    if (availableCars.isEmpty()) {
                         System.out.println("No cars available at the moment.");
                         break;
                     }
@@ -176,7 +177,7 @@ public class Main {
 
                     List<CarBooking> userBookings = carBookingService.getUserCarBookings(user);
 
-                    if (userBookings == null || userBookings.isEmpty()) {
+                    if (userBookings.isEmpty()) {
                         System.out.println(user.getName() + " has no booked cars.");
                     } else {
                         for (CarBooking booking : userBookings){
@@ -200,7 +201,18 @@ public class Main {
                         System.out.println("There are no bookings at the moment.");
                     }
                 }
-                case 5 -> System.out.println(carBookingService.getAvailableCars());
+                case 5 -> {
+                    List<Car> availableCars;
+
+                    availableCars = carBookingService.getAvailableCars();
+
+                    if (availableCars.isEmpty()) {
+                        System.out.println("There are no available cars.");
+                    } else {
+                        System.out.println(availableCars);
+                    }
+
+                }
 
                 case 6 -> {
 

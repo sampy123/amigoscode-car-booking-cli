@@ -125,10 +125,6 @@ public class CarBookingService {
             }
         }
 
-        if (availableElectricCars.isEmpty()) {
-        return Collections.emptyList();
-        }
-
         return availableElectricCars;
     }
 
@@ -137,8 +133,6 @@ public class CarBookingService {
         List<CarBooking> bookings = getAllBookings();
 
         List<CarBooking> userCarBooking = new ArrayList<>();
-
-        int count = 0;
 
         for (CarBooking booking : bookings) {
             if (

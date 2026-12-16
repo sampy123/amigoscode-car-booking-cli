@@ -17,18 +17,7 @@ public class UserArrayDataAccessService implements UserDao {
 
     @Override
     public List<User> getUsers() {
-        return new ArrayList<>(users);
+        return List.copyOf(users);
     }
 
-    @Override
-    public User findUserById(UUID id) {
-
-        for (User user : users) {
-            if(user != null && Objects.equals(id, user.getId())) {
-                return user;
-            }
-        }
-
-        return null;
-    }
 }

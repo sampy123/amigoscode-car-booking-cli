@@ -63,6 +63,6 @@ public class CarArrayDataAccessService implements CarDao {
 
     @Override
     public List<Car> getCars() {
-        return new ArrayList<>(cars);
+        return List.copyOf(cars);
     }
 }

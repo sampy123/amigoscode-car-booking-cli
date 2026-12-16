@@ -4,25 +4,10 @@ import java.util.*;
 
 public class CarBookingArrayDataAccessService implements CarBookingDao {
 
-    private static List<CarBooking> carBookings = new ArrayList<>();
+    private static final List<CarBooking> carBookings = new ArrayList<>();
 
     @Override
-    public List<CarBooking> getBookings() {
-
-        List<CarBooking> copyOfCarBookings = new ArrayList<>(carBookings);
-
-        return copyOfCarBookings;
-    }
-
-    @Override
-    public CarBooking findBookingById(UUID id) {
-        for (CarBooking booking : carBookings) {
-            if(booking != null && id.equals(booking.getId())) {
-                return booking;
-            }
-        }
-        return null;
-    }
+    public List<CarBooking> getBookings() { return List.copyOf(carBookings); }
 
     @Override
     public void saveBooking(CarBooking booking) {
@@ -36,6 +21,10 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
 
     @Override
     public boolean deleteBooking(UUID id) {
+
+        if (id == null) {
+            throw new IllegalArgumentException("Booking id cannot be null.");
+        }
 
         for (CarBooking booking : carBookings) {
             if (booking.getId() != null && Objects.equals(id, booking.getId())) {
