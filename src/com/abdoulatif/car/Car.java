@@ -1,5 +1,6 @@
 package com.abdoulatif.car;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -7,6 +8,7 @@ import java.util.UUID;
 
 public class Car implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
     private UUID id;
@@ -24,7 +26,6 @@ public class Car implements Serializable {
     }
 
     public Car() {}
-
 
     public UUID getId() {
         return id;
@@ -48,22 +49,6 @@ public class Car implements Serializable {
 
     public void setId(UUID id) {
         this.id = id;
-    }
-
-    public void setRegNumber(String regNumber) {
-        RegNumber = regNumber;
-    }
-
-    public void setRentalPricePerday(BigDecimal rentalPricePerday) {
-        this.rentalPricePerday = rentalPricePerday;
-    }
-
-    public void setBrand(Brand brand) {
-        this.brand = brand;
-    }
-
-    public void setElectric(boolean electric) {
-        isElectric = electric;
     }
 
     @Override

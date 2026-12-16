@@ -1,10 +1,10 @@
 package com.abdoulatif.user;
 
-import java.util.UUID;
+import java.util.List;
+
 
 public interface UserDao {
 
-    public User[] getUsers();
-    public User findUserById(UUID id);
+    List<User> getUsers();
 
 }

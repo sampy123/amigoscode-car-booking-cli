@@ -1,9 +1,7 @@
 package com.abdoulatif.booking;
 
 import java.io.*;
-import java.util.Arrays;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 public class CarBookingFileDataAccessService implements CarBookingDao {
 
@@ -13,20 +11,20 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
         this.filePath = filePath;
     }
 
-    private CarBooking[] readFromFile() {
+    private List<CarBooking> readFromFile() {
         File file = new File(filePath);
         if (!file.exists() || file.length() == 0) {
-            return new CarBooking[0];
+            return Collections.emptyList();
         }
 
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
-            return (CarBooking[]) in.readObject();
+            return (List<CarBooking>) in.readObject();
         } catch (IOException | ClassNotFoundException e) {
             throw new RuntimeException("Failed to read bookings from file: " + filePath, e);
         }
     }
 
-    private void writeToFile(CarBooking[] bookings) {
+    private void writeToFile(List<CarBooking> bookings) {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(filePath))) {
             out.writeObject(bookings);
         } catch (IOException e) {
@@ -35,48 +33,32 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
     }
 
     @Override
-    public CarBooking[] getBookings() {
+    public List<CarBooking> getBookings() {
         return readFromFile();
-    }
-
-    @Override
-    public CarBooking findBookingById(UUID id) {
-
-        CarBooking [] bookings = readFromFile();
-
-        for (CarBooking booking : bookings) {
-            if (booking != null && Objects.equals(id, booking.getId())) {
-                return booking;
-            }
-        }
-
-        return null;
     }
 
     @Override
     public void saveBooking(CarBooking booking) {
 
-        CarBooking[] bookings = readFromFile();
+        List<CarBooking> bookings = new ArrayList<>(readFromFile());
 
-        CarBooking[] updatedBookings = Arrays.copyOf(bookings, bookings.length + 1);
+        bookings.add(booking);
 
-        updatedBookings[bookings.length] = booking;
-
-        writeToFile(updatedBookings);
+        writeToFile(bookings);
     }
 
     @Override
     public boolean deleteBooking(UUID id) {
 
         if (id == null) {
-            throw new IllegalArgumentException("Cannot delete booking: " + id);
+            throw new IllegalArgumentException("Booking id cannot be null.");
         }
 
-        CarBooking[] carBookings = readFromFile();
+        List<CarBooking> carBookings = readFromFile();
 
-        for (int i = 0; i < carBookings.length; i++) {
-            if (carBookings[i] != null && Objects.equals(id, carBookings[i].getId())) {
-                carBookings[i].setStatus(BookingStatus.CANCELLED);
+        for (int i = 0; i < carBookings.size(); i++) {
+            if (carBookings.get(i) != null && Objects.equals(id, carBookings.get(i).getId())) {
+                carBookings.get(i).setStatus(BookingStatus.CANCELLED);
                 writeToFile(carBookings);
                 return true;
             }

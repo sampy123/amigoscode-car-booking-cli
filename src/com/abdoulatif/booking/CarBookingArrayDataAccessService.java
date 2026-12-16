@@ -1,68 +1,34 @@
 package com.abdoulatif.booking;
 
-import java.util.Arrays;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 public class CarBookingArrayDataAccessService implements CarBookingDao {
 
-    private static CarBooking[] carBookings = new CarBooking[5];
+    private static final List<CarBooking> carBookings = new ArrayList<>();
 
     @Override
-    public CarBooking[] getBookings() {
-
-        int count = 0;
-
-        for (CarBooking booking : carBookings) {
-            if (booking != null) {
-                count++;
-            }
-        }
-
-        CarBooking[] activeBookings = new CarBooking[count];
-        int index = 0;
-        for (CarBooking booking : carBookings) {
-            if (booking != null) {
-                activeBookings[index++] = booking;
-            }
-        }
-
-        return activeBookings;
-    }
-
-    @Override
-    public CarBooking findBookingById(UUID id) {
-        for (CarBooking booking : carBookings) {
-            if(booking != null && id.equals(booking.getId())) {
-                return booking;
-            }
-        }
-        return null;
-    }
+    public List<CarBooking> getBookings() { return List.copyOf(carBookings); }
 
     @Override
     public void saveBooking(CarBooking booking) {
+
         if( booking == null) {
             throw new IllegalArgumentException("Booking cannot be null");
         }
 
-        for (int i = 0; i < carBookings.length; i++) {
-            if (carBookings[i] == null) {
-                carBookings[i] = booking;
-                return;
-            }
-        }
-
-        int oldLenght = carBookings.length;
-        carBookings = Arrays.copyOf(carBookings,oldLenght * 2);
-        carBookings[oldLenght] = booking;
+        carBookings.add(booking);
     }
 
     @Override
     public boolean deleteBooking(UUID id) {
-        for (int i = 0; i < carBookings.length; i++) {
-            if (carBookings[i] != null && Objects.equals(id, carBookings[i].getId())) {
-                carBookings[i].setStatus(BookingStatus.CANCELLED);
+
+        if (id == null) {
+            throw new IllegalArgumentException("Booking id cannot be null.");
+        }
+
+        for (CarBooking booking : carBookings) {
+            if (booking.getId() != null && Objects.equals(id, booking.getId())) {
+                booking.setStatus(BookingStatus.CANCELLED);
                 return true;
             }
         }

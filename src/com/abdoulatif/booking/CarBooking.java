@@ -3,6 +3,7 @@ package com.abdoulatif.booking;
 import com.abdoulatif.car.Car;
 import com.abdoulatif.user.User;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -12,16 +13,17 @@ import java.util.UUID;
 
 public class CarBooking implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 1L;
 
-    private UUID id = UUID.randomUUID();
-    private User user;
-    private Car car;
-    private LocalDate startDate;
-    private LocalDate endDate;
-    private BigDecimal price;
+    private final UUID id = UUID.randomUUID();
+    private final User user;
+    private final Car car;
+    private final LocalDate startDate;
+    private final LocalDate endDate;
+    private final BigDecimal price;
     private BookingStatus status;
-    private LocalDateTime bookedAt = LocalDateTime.now();
+    private final LocalDateTime bookedAt = LocalDateTime.now();
 
 
     public CarBooking( User user, Car car, LocalDate startDate, LocalDate endDate, BigDecimal price, BookingStatus status) {
@@ -34,10 +36,6 @@ public class CarBooking implements Serializable {
         this.status = status;
     }
 
-    public CarBooking() {
-
-    }
-
     public UUID getId() {
         return id;
     }
@@ -46,40 +44,9 @@ public class CarBooking implements Serializable {
         return user;
     }
 
-    public void setUser(User user) {
-        this.user = user;
-    }
 
     public Car getCar() {
         return car;
-    }
-
-    public void setCar(Car car) {
-        this.car = car;
-    }
-
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
-    }
-
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
-    public void setPrice(BigDecimal price) {
-        this.price = price;
     }
 
     public BookingStatus getStatus() {

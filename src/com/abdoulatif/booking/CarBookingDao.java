@@ -1,14 +1,13 @@
 package com.abdoulatif.booking;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface CarBookingDao {
 
-    public CarBooking[] getBookings();
+     List<CarBooking> getBookings();
 
-    public CarBooking findBookingById(UUID id);
+     void saveBooking(CarBooking booking);
 
-    public void saveBooking(CarBooking booking);
-
-    public boolean deleteBooking(UUID id);
+     boolean deleteBooking(UUID id);
 }

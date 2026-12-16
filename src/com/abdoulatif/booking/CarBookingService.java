@@ -1,17 +1,14 @@
 package com.abdoulatif.booking;
 
 import com.abdoulatif.car.Car;
-import com.abdoulatif.car.CarDao;
 import com.abdoulatif.car.CarService;
 import com.abdoulatif.user.User;
-import com.abdoulatif.user.UserDao;
 import com.abdoulatif.user.UserService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 public class CarBookingService {
 
@@ -54,7 +51,7 @@ public class CarBookingService {
             throw new IllegalArgumentException("Start date cannot be the same as end date.");
         }
 
-        CarBooking[] bookings = carBookingDao.getBookings();
+        List<CarBooking> bookings = carBookingDao.getBookings();
         for (CarBooking existingBooking : bookings) {
             if (existingBooking != null
                     && existingBooking.getStatus() == BookingStatus.ACTIVE
@@ -66,6 +63,7 @@ public class CarBookingService {
         }
 
         long numberOfDays = ChronoUnit.DAYS.between(startDate, endDate);
+
         BigDecimal totalPrice = car.getRentalPricePerday().multiply(BigDecimal.valueOf(numberOfDays));
 
         CarBooking newBooking = new CarBooking(
@@ -85,7 +83,7 @@ public class CarBookingService {
         return carBookingDao.deleteBooking(id);
     }
 
-    private boolean isCarBooked(Car car, CarBooking[] bookings) {
+    private boolean isCarBooked(Car car, List<CarBooking> bookings) {
 
         for (CarBooking booking : bookings) {
             if (booking != null && Objects.equals(car.getId(), booking.getCar().getId()) && booking.getStatus() == BookingStatus.ACTIVE) {
@@ -95,89 +93,57 @@ public class CarBookingService {
         return false;
     }
 
-    public CarBooking[] getAllBookings() {
+    public List<CarBooking> getAllBookings() {
         return carBookingDao.getBookings();
     }
 
-    public Car[] getAvailableCars() {
+    public List<Car> getAvailableCars() {
 
-        Car[] cars = carService.getAllCars();
-        CarBooking[] bookings = getAllBookings();
-        int numberOfCarBooked = 0;
+        List<Car> cars = carService.getAllCars();
+        List<CarBooking> bookings = getAllBookings();
 
-        for (Car car : cars) {
-            if (isCarBooked(car, bookings)) {
-                numberOfCarBooked++;
-            }
-        }
-
-        int count = cars.length - numberOfCarBooked;
-
-        Car[] availableCars = new Car[count];
-        int j = 0;
+        List<Car> availableCars = new ArrayList<>();
 
         for (Car car : cars) {
             if (!isCarBooked(car, bookings)) {
-                availableCars[j++] = car;
+                availableCars.add(car);
             }
         }
 
         return availableCars;
     }
 
-    public Car[] getAvailableElectricCars() {
-        int count = 0;
-        Car[] availableCars = getAvailableCars();
-        for (Car car : availableCars) {
-            if (car.isElectric()) {
-                count++;
-            }
-        }
+    public List<Car> getAvailableElectricCars() {
 
-        if (count == 0) {
-        return new Car[0];
-        }
+        List<Car> availableCars = getAvailableCars();
 
-        Car[] availableElectricCars = new Car[count];
-        int j = 0;
+        List<Car> availableElectricCars = new ArrayList<>();
 
         for (Car car : availableCars) {
             if (car.isElectric()) {
-                availableElectricCars[j++] = car;
+                availableElectricCars.add(car);
             }
         }
+
         return availableElectricCars;
     }
 
-    public CarBooking[] getUserCarBookings(User user) {
+    public List<CarBooking> getUserCarBookings(User user) {
 
-        CarBooking[] bookings = getAllBookings();
+        List<CarBooking> bookings = getAllBookings();
 
-        int count = 0;
+        List<CarBooking> userCarBooking = new ArrayList<>();
 
         for (CarBooking booking : bookings) {
             if (
                     booking != null
                     && Objects.equals(user.getId(), booking.getUser().getId())
                     && booking.getStatus() == BookingStatus.ACTIVE) {
-                count++;
+
+                userCarBooking.add(booking);
             }
         }
 
-        if (count == 0) {
-            return new CarBooking[0];
-        }
-
-        CarBooking[] userBookings = new CarBooking[count];
-        int j = 0;
-
-        for (CarBooking booking : bookings) {
-            if (booking != null
-                    && Objects.equals(user.getId(), booking.getUser().getId())
-                    && booking.getStatus() == BookingStatus.ACTIVE) {
-                userBookings[j++] = booking;
-            }
-        }
-        return userBookings;
+        return userCarBooking;
     }
 }
