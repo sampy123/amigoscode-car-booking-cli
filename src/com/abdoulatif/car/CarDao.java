@@ -9,5 +9,4 @@ public interface CarDao {
 
      List<Car> getCars();
 
-
 }

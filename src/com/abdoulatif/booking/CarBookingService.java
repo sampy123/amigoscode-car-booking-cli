@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class CarBookingService {
 
@@ -51,15 +52,14 @@ public class CarBookingService {
             throw new IllegalArgumentException("Start date cannot be the same as end date.");
         }
 
-        List<CarBooking> bookings = carBookingDao.getBookings();
-        for (CarBooking existingBooking : bookings) {
-            if (existingBooking != null
-                    && existingBooking.getStatus() == BookingStatus.ACTIVE
-                    && existingBooking.getCar() != null
-                    && carId.equals(existingBooking.getCar().getId())
-            ) {
-                throw new IllegalArgumentException("Reject: the car is not available");
-            }
+        boolean isCarBooked = carBookingDao.getBookings().stream()
+                .anyMatch(booking -> booking != null
+                        && booking.getStatus() == BookingStatus.ACTIVE
+                        && booking.getCar() != null
+                        && carId.equals(booking.getCar().getId()));
+
+        if (isCarBooked) {
+            throw new IllegalArgumentException("Reject: the car is not available");
         }
 
         long numberOfDays = ChronoUnit.DAYS.between(startDate, endDate);
@@ -85,12 +85,11 @@ public class CarBookingService {
 
     private boolean isCarBooked(Car car, List<CarBooking> bookings) {
 
-        for (CarBooking booking : bookings) {
-            if (booking != null && Objects.equals(car.getId(), booking.getCar().getId()) && booking.getStatus() == BookingStatus.ACTIVE) {
-                return true;
-            }
-        }
-        return false;
+        return bookings.stream()
+                .anyMatch(booking -> (booking != null &&
+                        Objects.equals(car.getId(), booking.getCar().getId())
+                        && booking.getStatus() == BookingStatus.ACTIVE));
+
     }
 
     public List<CarBooking> getAllBookings() {
@@ -99,51 +98,24 @@ public class CarBookingService {
 
     public List<Car> getAvailableCars() {
 
-        List<Car> cars = carService.getAllCars();
-        List<CarBooking> bookings = getAllBookings();
-
-        List<Car> availableCars = new ArrayList<>();
-
-        for (Car car : cars) {
-            if (!isCarBooked(car, bookings)) {
-                availableCars.add(car);
-            }
-        }
-
-        return availableCars;
+        return carService.getAllCars().stream()
+                .filter(car -> !isCarBooked(car,getAllBookings()))
+                .collect(Collectors.toList());
     }
 
     public List<Car> getAvailableElectricCars() {
 
-        List<Car> availableCars = getAvailableCars();
-
-        List<Car> availableElectricCars = new ArrayList<>();
-
-        for (Car car : availableCars) {
-            if (car.isElectric()) {
-                availableElectricCars.add(car);
-            }
-        }
-
-        return availableElectricCars;
+        return getAvailableCars().stream()
+                .filter(Car::isElectric)
+                .collect(Collectors.toList());
     }
 
     public List<CarBooking> getUserCarBookings(User user) {
 
-        List<CarBooking> bookings = getAllBookings();
-
-        List<CarBooking> userCarBooking = new ArrayList<>();
-
-        for (CarBooking booking : bookings) {
-            if (
-                    booking != null
-                    && Objects.equals(user.getId(), booking.getUser().getId())
-                    && booking.getStatus() == BookingStatus.ACTIVE) {
-
-                userCarBooking.add(booking);
-            }
-        }
-
-        return userCarBooking;
+        return getAllBookings().stream()
+                .filter(booking -> booking!= null
+                        && Objects.equals(user.getId(), booking.getUser().getId())
+                        && booking.getStatus() == BookingStatus.ACTIVE )
+                .collect(Collectors.toList());
     }
 }

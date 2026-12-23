@@ -25,8 +25,6 @@ public class Car implements Serializable {
         this.isElectric = isElectric;
     }
 
-    public Car() {}
-
     public UUID getId() {
         return id;
     }

@@ -50,21 +50,22 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
     @Override
     public boolean deleteBooking(UUID id) {
 
+        List<CarBooking> carBookings = new ArrayList<>(readFromFile());
+
         if (id == null) {
             throw new IllegalArgumentException("Booking id cannot be null.");
         }
 
-        List<CarBooking> carBookings = readFromFile();
-
-        for (int i = 0; i < carBookings.size(); i++) {
-            if (carBookings.get(i) != null && Objects.equals(id, carBookings.get(i).getId())) {
-                carBookings.get(i).setStatus(BookingStatus.CANCELLED);
-                writeToFile(carBookings);
-                return true;
-            }
-        }
-
-        return false;
+        return carBookings.stream()
+                .filter(booking -> booking.getId() != null
+                        && Objects.equals(id, booking.getId()))
+                .findFirst()
+                .map(booking -> {
+                    booking.setStatus(BookingStatus.CANCELLED);
+                    writeToFile(carBookings);
+                    return true;
+                })
+                .orElse(false);
 
     }
 }
