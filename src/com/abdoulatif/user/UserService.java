@@ -16,12 +16,12 @@ public class UserService {
     }
 
     public User getUserById(UUID id) {
-        for (User user : getAllUsers()) {
-            if(user != null && id.equals(user.getId())) {
-                return user;
-            }
-        }
-        return null;
+
+        return getAllUsers().stream()
+                .filter(user -> user != null && id.equals(user.getId()))
+                .findFirst()
+                .orElse(null);
+
     }
 
 }

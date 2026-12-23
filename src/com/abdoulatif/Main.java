@@ -13,6 +13,7 @@ import com.abdoulatif.user.UserService;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 public class Main {
@@ -31,6 +32,7 @@ public class Main {
         CarBookingService carBookingService = new CarBookingService(userService,carService,carBookingDao);
 
         boolean programIsrunning = true;
+
         while (programIsrunning) {
 
 
@@ -49,6 +51,7 @@ public class Main {
             System.out.print("What do you want: ");
 
             int choice;
+
             try {
                 choice = Integer.parseInt(scanner.nextLine().trim());
             } catch (NumberFormatException e) {
@@ -58,22 +61,23 @@ public class Main {
 
             switch (choice) {
                 case 1 -> {
+
                     List<User> users = userService.getAllUsers();
-                    for (User value : users) {
-                        System.out.println(value.getName());
-                    }
+
+                    users.forEach((user) -> System.out.println(user.getName()));
 
                     User user = null;
+
                     while (user == null) {
+
                         System.out.print("Which user is booking?: ");
+
                         String userName = scanner.nextLine().trim();
 
-                        for (User value : users) {
-                            if (value.getName().equalsIgnoreCase(userName)) {
-                                user = value;
-                                break;
-                            }
-                        }
+                        user = users.stream()
+                                .filter(u -> u.getName().equalsIgnoreCase(userName))
+                                .findFirst()
+                                .orElse(null);
 
                         if (user == null) {
                             System.out.println("User not found.");
@@ -87,28 +91,29 @@ public class Main {
                         break;
                     }
 
-                    for (Car value : availableCars) {
-                        System.out.println(value.getBrand() + "\t" + value.getRegNumber());
-                    }
+                    availableCars.forEach(car ->
+                            System.out.println(car.getBrand() + "\t" + car.getRegNumber()));
 
                     Car car = null;
+
                     while (car == null) {
+
                         System.out.print("Which car reg number is " + user.getName() + " booking?: ");
+
                         String regNum = scanner.nextLine().trim();
 
-                        for (Car value : availableCars) {
-                            if (Objects.equals(value.getRegNumber(), regNum)) {
-                                car = value;
-                                break;
-                            }
-                        }
+                        car = availableCars.stream()
+                                .filter(availableCar -> Objects.equals(availableCar.getRegNumber(), regNum))
+                                .findFirst()
+                                .orElse(null);
 
                         if (car == null) {
-                            System.out.println("Car not found or not available.");
+                            System.out.println("Car not found.");
                         }
                     }
 
                     try {
+
                         System.out.print("Enter the start date (format: YYYY-MM-DD): ");
                         LocalDate startDate = LocalDate.parse(scanner.nextLine().trim());
 
@@ -125,23 +130,22 @@ public class Main {
                     } catch (Exception e) {
                         System.out.println("Could not book car: " + e.getMessage());
                     }
+
                 }
                 case 2 -> {
+
                     List<CarBooking> bookings = carBookingService.getAllBookings();
 
-                    boolean hasBookings = false;
+                    List<CarBooking> nonNullsBooking = bookings.stream()
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
 
-                    for (CarBooking b : bookings) {
-                        if (b != null) {
-                            System.out.println(b);
-                            hasBookings = true;
-                        }
-                    }
-
-                    if (!hasBookings) {
+                    if (nonNullsBooking.isEmpty()) {
                         System.out.println("There are no bookings to delete.");
                         break;
                     }
+
+                    nonNullsBooking.forEach(System.out::println);
 
                     System.out.print("Enter the booking ID to delete: ");
 
@@ -155,20 +159,16 @@ public class Main {
                 }
                 case 3 -> {
                     List<User> users = userService.getAllUsers();
-                    for (User value : users) {
-                        System.out.println(value.getName());
-                    }
+
+                    users.forEach(user -> System.out.println(user.getName()));
 
                     System.out.print("Select the user: ");
                     String input = scanner.nextLine().trim();
 
-                    User user = null;
-                    for (User value : users) {
-                        if (value.getName().equalsIgnoreCase(input)) {
-                            user = value;
-                            break;
-                        }
-                    }
+                    User user = users.stream()
+                            .filter(uzer -> uzer.getName().equalsIgnoreCase(input))
+                            .findFirst()
+                            .orElse(null);
 
                     if (user == null) {
                         System.out.println("User not found.");
@@ -180,27 +180,25 @@ public class Main {
                     if (userBookings.isEmpty()) {
                         System.out.println(user.getName() + " has no booked cars.");
                     } else {
-                        for (CarBooking booking : userBookings){
-                            System.out.println(booking.getCar());
-                        }
+                        userBookings.forEach(ub -> System.out.println(ub.getCar()));
                     }
+
                 }
                 case 4 -> {
 
                     List<CarBooking> bookings = carBookingService.getAllBookings();
-                    boolean hasBookings = false;
 
-                    for (CarBooking booking : bookings) {
-                        if (booking != null) {
-                            System.out.println(booking);
-                            hasBookings = true;
-                        }
-                    }
+                    List<CarBooking> nonNullBookings = bookings.stream()
+                            .filter(Objects::nonNull)
+                            .collect(Collectors.toList());
 
-                    if (!hasBookings) {
+                    if (nonNullBookings.isEmpty()) {
                         System.out.println("There are no bookings at the moment.");
                     }
+
+                    nonNullBookings.forEach(System.out::println);
                 }
+
                 case 5 -> {
                     List<Car> availableCars;
 

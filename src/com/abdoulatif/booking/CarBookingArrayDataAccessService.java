@@ -26,12 +26,14 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
             throw new IllegalArgumentException("Booking id cannot be null.");
         }
 
-        for (CarBooking booking : carBookings) {
-            if (booking.getId() != null && Objects.equals(id, booking.getId())) {
-                booking.setStatus(BookingStatus.CANCELLED);
-                return true;
-            }
-        }
-        return false;
+        return carBookings.stream()
+                .filter(booking ->booking.getId() != null
+                        && Objects.equals(id, booking.getId()))
+                .findFirst()
+                .map(booking -> {
+                    booking.setStatus(BookingStatus.CANCELLED);
+                    return true;
+                })
+                .orElse(false);
     }
 }
