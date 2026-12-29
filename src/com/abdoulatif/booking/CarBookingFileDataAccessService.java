@@ -1,5 +1,7 @@
 package com.abdoulatif.booking;
 
+import com.abdoulatif.car.Car;
+
 import java.io.*;
 import java.util.*;
 
@@ -50,18 +52,22 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
     @Override
     public boolean deleteBooking(UUID id) {
 
+        List<CarBooking> carBookings = new ArrayList<>(readFromFile());
+
         if (id == null) {
             throw new IllegalArgumentException("Booking id cannot be null.");
         }
 
-        List<CarBooking> carBookings = readFromFile();
+        Optional<CarBooking> optionalCarBooking = carBookings.stream()
+                .filter(booking -> booking != null
+                        && booking.getId() != null
+                        && Objects.equals(id, booking.getId()))
+                .findFirst();
 
-        for (int i = 0; i < carBookings.size(); i++) {
-            if (carBookings.get(i) != null && Objects.equals(id, carBookings.get(i).getId())) {
-                carBookings.get(i).setStatus(BookingStatus.CANCELLED);
-                writeToFile(carBookings);
-                return true;
-            }
+        if (optionalCarBooking.isPresent()) {
+            optionalCarBooking.get().setStatus(BookingStatus.CANCELLED);
+            writeToFile(carBookings);
+            return true;
         }
 
         return false;

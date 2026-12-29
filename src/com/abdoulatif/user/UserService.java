@@ -15,13 +15,17 @@ public class UserService {
         return userDao.getUsers();
     }
 
-    public User getUserById(UUID id) {
-        for (User user : getAllUsers()) {
-            if(user != null && id.equals(user.getId())) {
-                return user;
-            }
+    public User findUserById(UUID id) {
+
+        if (id == null) {
+            throw new IllegalArgumentException("id cannot be null");
         }
-        return null;
+
+        return getAllUsers().stream()
+                .filter(user -> user != null && id.equals(user.getId()))
+                .findFirst()
+                .orElse(null);
+
     }
 
 }

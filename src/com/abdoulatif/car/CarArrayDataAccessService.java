@@ -46,19 +46,16 @@ public class CarArrayDataAccessService implements CarDao {
         );
     }
 
-
     @Override
     public Car findCarById(UUID id) {
         if (id == null) {
             return null;
         }
 
-        for (Car car : cars) {
-            if (car != null && id.equals(car.getId())) {
-                return car;
-            }
-        }
-        return null;
+        return cars.stream()
+                .filter(car -> car != null && id.equals(car.getId()))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override

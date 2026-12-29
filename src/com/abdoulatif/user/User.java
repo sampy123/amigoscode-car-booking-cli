@@ -10,15 +10,13 @@ public class User implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private UUID id;
-    private String name;
+    private final UUID id;
+    private final String name;
 
     public User(UUID id, String name) {
         this.id = id;
         this.name = name;
     }
-
-    public User() {}
 
     public UUID getId() {
         return id;
