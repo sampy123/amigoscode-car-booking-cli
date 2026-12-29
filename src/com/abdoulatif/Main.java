@@ -64,20 +64,21 @@ public class Main {
 
                     List<User> users = userService.getAllUsers();
 
-                    users.forEach((user) -> System.out.println(user.getName()));
+                    users.forEach((user) -> System.out.println(user));
 
                     User user = null;
 
                     while (user == null) {
 
+                    try {
                         System.out.print("Which user is booking?: ");
 
-                        String userName = scanner.nextLine().trim();
+                        String userid = scanner.nextLine().trim();
 
-                        user = users.stream()
-                                .filter(u -> u.getName().equalsIgnoreCase(userName))
-                                .findFirst()
-                                .orElse(null);
+                        user = userService.findUserById(UUID.fromString(userid));
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
 
                         if (user == null) {
                             System.out.println("User not found.");
@@ -157,18 +158,23 @@ public class Main {
                         System.out.println("error deleting: " + e.getMessage());
                     }
                 }
+
                 case 3 -> {
                     List<User> users = userService.getAllUsers();
 
-                    users.forEach(user -> System.out.println(user.getName()));
+                    users.forEach(user -> System.out.println(user));
 
-                    System.out.print("Select the user: ");
-                    String input = scanner.nextLine().trim();
+                    User user = null;
 
-                    User user = users.stream()
-                            .filter(uzer -> uzer.getName().equalsIgnoreCase(input))
-                            .findFirst()
-                            .orElse(null);
+                    try {
+                        System.out.print("Select the user: ");
+
+                        String userid = scanner.nextLine().trim();
+
+                        user = userService.findUserById(UUID.fromString(userid));
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
 
                     if (user == null) {
                         System.out.println("User not found.");

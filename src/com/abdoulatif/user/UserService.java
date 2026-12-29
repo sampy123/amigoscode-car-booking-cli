@@ -15,7 +15,11 @@ public class UserService {
         return userDao.getUsers();
     }
 
-    public User getUserById(UUID id) {
+    public User findUserById(UUID id) {
+
+        if (id == null) {
+            throw new IllegalArgumentException("id cannot be null");
+        }
 
         return getAllUsers().stream()
                 .filter(user -> user != null && id.equals(user.getId()))

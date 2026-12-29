@@ -26,7 +26,7 @@ public class CarBookingService {
 
     public CarBooking bookCar(UUID userId, UUID carId, LocalDate startDate, LocalDate endDate) {
 
-        User user = userService.getUserById(userId);
+        User user = userService.findUserById(userId);
         if (user == null) {
             throw new IllegalArgumentException("User not found: " + userId);
         }
@@ -52,13 +52,7 @@ public class CarBookingService {
             throw new IllegalArgumentException("Start date cannot be the same as end date.");
         }
 
-        boolean isCarBooked = carBookingDao.getBookings().stream()
-                .anyMatch(booking -> booking != null
-                        && booking.getStatus() == BookingStatus.ACTIVE
-                        && booking.getCar() != null
-                        && carId.equals(booking.getCar().getId()));
-
-        if (isCarBooked) {
+        if (isCarBooked(car, getAllBookings())) {
             throw new IllegalArgumentException("Reject: the car is not available");
         }
 
@@ -86,8 +80,9 @@ public class CarBookingService {
     private boolean isCarBooked(Car car, List<CarBooking> bookings) {
 
         return bookings.stream()
-                .anyMatch(booking -> (booking != null &&
-                        Objects.equals(car.getId(), booking.getCar().getId())
+                .anyMatch(booking -> (booking != null
+                        && booking.getCar() != null
+                        && Objects.equals(car.getId(), booking.getCar().getId())
                         && booking.getStatus() == BookingStatus.ACTIVE));
 
     }
@@ -98,8 +93,10 @@ public class CarBookingService {
 
     public List<Car> getAvailableCars() {
 
+        List<CarBooking> bookings = getAllBookings();
+
         return carService.getAllCars().stream()
-                .filter(car -> !isCarBooked(car,getAllBookings()))
+                .filter(car -> !isCarBooked(car,bookings))
                 .collect(Collectors.toList());
     }
 
@@ -112,10 +109,14 @@ public class CarBookingService {
 
     public List<CarBooking> getUserCarBookings(User user) {
 
+        if (user == null) {
+            throw new IllegalArgumentException("user cannot be null");
+        }
+
         return getAllBookings().stream()
-                .filter(booking -> booking!= null
-                        && Objects.equals(user.getId(), booking.getUser().getId())
-                        && booking.getStatus() == BookingStatus.ACTIVE )
+                .filter(booking -> booking != null
+                        && booking.getUser() != null
+                        && Objects.equals(user.getId(), booking.getUser().getId()))
                 .collect(Collectors.toList());
     }
 }

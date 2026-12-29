@@ -27,7 +27,8 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
         }
 
         return carBookings.stream()
-                .filter(booking ->booking.getId() != null
+                .filter(booking -> booking != null
+                        && booking.getId() != null
                         && Objects.equals(id, booking.getId()))
                 .findFirst()
                 .map(booking -> {
